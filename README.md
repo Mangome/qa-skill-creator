@@ -91,7 +91,9 @@ git clone https://github.com/Mangome/qa-skill-creator.git ~/.claude/skills/qa-sk
 
 > 仓库根目录就是 skill 本身（`SKILL.md` 在根目录），因此直接 clone 到 `<skill 目录>/qa-skill-creator/` 即可，路径天然对齐。
 
-安装后，在你的被测项目中对 Agent 说一句「给这个项目创建一套 QA skill」，`qa-skill-creator` 即被触发。
+安装后，在你的被测项目中通过斜杠命令手动触发（本 skill 设置了 `disable-model-invocation: true`，不会被 Agent 自动识别）：
+
+> /qa-skill-creator 给这个项目创建一套 QA skill
 
 ---
 
@@ -105,9 +107,9 @@ git clone https://github.com/Mangome/qa-skill-creator.git ~/.claude/skills/qa-sk
 
 ### 第 1 步：创建 QA skill（一次性）
 
-在被测项目中对 Agent 说：
+在被测项目中通过斜杠命令手动触发（本 skill 设置了 `disable-model-invocation: true`，不会被 Agent 自动识别，必须手动调用）：
 
-> 给这个项目创建一套 QA skill
+> /qa-skill-creator 给这个项目创建一套 QA skill
 
 `qa-skill-creator` 会分析项目、识别出这是 HTTP API 项目、推荐 **api 方式（curl）**，与你确认后在被测项目的 skill 目录下生成 `qa-plan` / `qa-run` / `qa-archive` 三个 skill。
 
@@ -249,6 +251,7 @@ update 会逐项比对差异（frontmatter、固定流程、通用规则、格�
 
 为了让 README 如实反映这套 skill 的依赖，请留意：
 
+- **`qa-skill-creator` 需手动触发。** 本 skill 设置了 `disable-model-invocation: true`，Agent 不会根据自然语言意图自动调用它，需通过斜杠命令显式触发（如 `/qa-skill-creator ...`）。它生成的 `qa-plan` / `qa-run` / `qa-archive` 不受此限制，仍可由 Agent 根据用户意图自动触发。
 - **Agent 需支持 skill 体系与并行 subagent 调用。** `qa-run` 的 DAG 并行调度要求 Agent 能在同一个 turn 内同时启动多个 subagent。已在 Claude Code、opencode、codebuddy 上验证；不支持并行 subagent 的 Agent 上，并行用例会退化为串行。
 - **ui 方式需额外安装 [playwright-cli](https://github.com/microsoft/playwright-cli)。** 这是一个面向 coding agent 的 Playwright CLI（`npm install -g @playwright/cli@latest`），比 MCP 更省 token。仅当你的被测项目含 UI 界面、且选用 ui 方式时才需要。
 - **api 方式需 `curl`。**

@@ -71,15 +71,7 @@
 
 ## 安装
 
-### 方式一：`npx skills add`（推荐，跨 Agent 通用）
-
-通过 [vercel-labs/skills](https://github.com/vercel-labs/skills) 这个开放 Agent skill 生态安装，它会自动把 skill 装到当前 Agent 对应的 skill 目录，无需手动记路径：
-
-```bash
-npx skills add github:Mangome/qa-skill-creator
-```
-
-### 方式二：git clone 到 skill 目录
+### git clone 到 skill 目录
 
 如果你想手动控制安装位置，直接 clone 到 Agent 的用户级 skill 目录即可。不同 Agent 的目录约定不同，以下是已验证的三家：
 

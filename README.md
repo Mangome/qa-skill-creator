@@ -1,10 +1,10 @@
 # qa-skill-creator
 
-> 一个可复用的 QA 测试 skill 生成器。根据你的项目自动生成一套定制化的 QA 测试工作流（qa-plan / qa-run / qa-archive），适配任意支持 skill 体系的 AI Agent。支持 UI / API / CLI 三类被测目标，用例自动按依赖关系 DAG 并行调度执行。
+> 一个可复用的 QA 测试 skill 生成器。根据你的项目自动生成一套定制化的 QA 测试工作流（qa-plan / qa-run / qa-archive / qa-verify），适配任意支持 skill 体系的 AI Agent。支持 UI / API / CLI 三类被测目标，用例自动按依赖关系 DAG 并行调度执行。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-`qa-skill-creator` 是一个 **skill 生成器**（meta-skill）：它本身不直接测试你的项目，而是根据被测项目的特征，为你**生成**三个配套的 QA 测试 skill——`qa-plan`（写用例）、`qa-run`（跑用例）、`qa-archive`（归档会话）。生成的 skill 强绑定被测项目，安装到被测项目的 skill 目录中使用。
+`qa-skill-creator` 是一个 **skill 生成器**（meta-skill）：它本身不直接测试你的项目，而是根据被测项目的特征，为你**生成**四个配套的 QA 测试 skill——`qa-plan`（写用例）、`qa-run`（跑用例）、`qa-archive`（归档会话）、`qa-verify`（日常调试快速验证）。生成的 skill 强绑定被测项目，安装到被测项目的 skill 目录中使用。
 
 它设计上**不与任何具体 Agent 绑定**：内部一律使用相对路径（`testcase/` 目录），不写死 `.claude/skills/` 等 Agent 专有路径，因此可被任意支持 skill 体系的 Agent 加载执行。
 
@@ -26,7 +26,7 @@
 
 ## 特性
 
-- **自动生成定制化 QA 工作流**：分析项目代码后，针对项目特征（UI / API / CLI / 全栈）推荐测试方式，生成贴合场景的三个 skill。
+- **自动生成定制化 QA 工作流**：分析项目代码后，针对项目特征（UI / API / CLI / 全栈）推荐测试方式，生成贴合场景的四个 skill。
 - **DAG 并行调度**：用例通过「依赖」与「互斥」标注构建依赖图，拓扑排序后分层并行执行——有依赖的串行，无依赖的并行，默认并发上限 5。
 - **依赖与互斥标注**：每条用例显式标注依赖（需输出传递）和互斥（共享有状态环境）关系，执行时据此调度，避免并发冲突。
 - **跨 Agent 通用**：生成的 skill 只依赖被测项目自身的 `testcase/` 目录，不写死任何 Agent 专有路径，可被任意支持 skill 体系的 Agent 加载。
@@ -49,7 +49,8 @@
                   │  被测项目 skill 目录（项目级）      │
                   │  ├── qa-plan/SKILL.md   写用例     │
                   │  ├── qa-run/SKILL.md    跑用例     │
-                  │  └── qa-archive/SKILL.md 归档会话  │
+                  │  ├── qa-archive/SKILL.md 归档会话  │
+                  │  └── qa-verify/SKILL.md 日常调试   │
                   └───────────────────────────────────┘
                                   │
                                   ▼
@@ -65,7 +66,7 @@
 **两件重要的事，请分开理解：**
 
 1. **`qa-skill-creator`（生成器）装在用户级 skill 目录** —— 它是个跨项目反复用的元工具，装一次到处用。
-2. **它生成的 `qa-plan` / `qa-run` / `qa-archive` 装在被测项目的 skill 目录** —— 这三个 skill 强绑定被测项目的测试场景（用例要求、API 路径、账号等均为项目特定），离开该项目即无意义。
+2. **它生成的 `qa-plan` / `qa-run` / `qa-archive` / `qa-verify` 装在被测项目的 skill 目录** —— 这四个 skill 强绑定被测项目的测试场景（用例要求、API 路径、账号等均为项目特定），离开该项目即无意义。
 
 ---
 
@@ -103,7 +104,7 @@ git clone https://github.com/Mangome/qa-skill-creator.git ~/.claude/skills/qa-sk
 
 > /qa-skill-creator 给这个项目创建一套 QA skill
 
-`qa-skill-creator` 会分析项目、识别出这是 HTTP API 项目、推荐 **api 方式（curl）**，与你确认后在被测项目的 skill 目录下生成 `qa-plan` / `qa-run` / `qa-archive` 三个 skill。
+`qa-skill-creator` 会分析项目、识别出这是 HTTP API 项目、推荐 **api 方式（curl）**，与你确认后在被测项目的 skill 目录下生成 `qa-plan` / `qa-run` / `qa-archive` / `qa-verify` 四个 skill。
 
 ### 第 2 步：qa-plan —— 写用例
 
@@ -183,11 +184,12 @@ git clone https://github.com/Mangome/qa-skill-creator.git ~/.claude/skills/qa-sk
 
 ## 产出物结构
 
-`qa-skill-creator` 生成的三个 skill 会在被测项目下维护一个 `testcase/` 目录，结构如下：
+`qa-skill-creator` 生成的四个 skill 会在被测项目下维护一个 `testcase/` 目录，结构如下：
 
 ```
 testcase/
-  memory.json              # 跨会话持久化的配置（服务地址、账号等），文件不存在视为空对象
+  memory.json              # 跨会话持久化的配置（服务地址、账号、tips 经验等），文件不存在视为空对象
+  debug-notes.md           # qa-verify 可选留档（仅用户要求时写入）
   sessions/
     active/                # 活跃会话（可多个并行）
       {yyyymmdd}-{slug}/
@@ -243,7 +245,7 @@ update 会逐项比对差异（frontmatter、固定流程、通用规则、格�
 
 为了让 README 如实反映这套 skill 的依赖，请留意：
 
-- **`qa-skill-creator` 需手动触发。** 本 skill 设置了 `disable-model-invocation: true`，Agent 不会根据自然语言意图自动调用它，需通过斜杠命令显式触发（如 `/qa-skill-creator ...`）。它生成的 `qa-plan` / `qa-run` / `qa-archive` 不受此限制，仍可由 Agent 根据用户意图自动触发。
+- **`qa-skill-creator` 需手动触发。** 本 skill 设置了 `disable-model-invocation: true`，Agent 不会根据自然语言意图自动调用它，需通过斜杠命令显式触发（如 `/qa-skill-creator ...`）。它生成的 `qa-plan` / `qa-run` / `qa-archive` / `qa-verify` 不受此限制，仍可由 Agent 根据用户意图自动触发。
 - **Agent 需支持 skill 体系与并行 subagent 调用。** `qa-run` 的 DAG 并行调度要求 Agent 能在同一个 turn 内同时启动多个 subagent。已在 Claude Code、opencode、codebuddy 上验证；不支持并行 subagent 的 Agent 上，并行用例会退化为串行。
 - **ui 方式需额外安装 [playwright-cli](https://github.com/microsoft/playwright-cli)。** 这是一个面向 coding agent 的 Playwright CLI（`npm install -g @playwright/cli@latest`），比 MCP 更省 token。仅当你的被测项目含 UI 界面、且选用 ui 方式时才需要。
 - **api 方式需 `curl`。**
@@ -258,7 +260,7 @@ update 会逐项比对差异（frontmatter、固定流程、通用规则、格�
 ```
 qa-skill-creator/
   SKILL.md                 # 入口：调度器，按意图分发到 init / update
-  init/SKILL.md            # 初始化子命令：分析项目并生成 3 个 skill
+  init/SKILL.md            # 初始化子命令：分析项目并生成 4 个 skill
   update/SKILL.md          # 更新子命令：同步最新模板规则到已有 skill
   references/templates.md  # 模板规则（init 与 update 共用）
 ```

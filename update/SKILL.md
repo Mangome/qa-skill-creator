@@ -1,6 +1,6 @@
 ---
 name: qa-skill-creator-update
-description: "更新已有的 QA 测试 skill（plan/run/archive），将最新的模板规则同步到已生成的 skill 中。当用户想要更新、升级、同步已有的 QA skill 时触发，如'更新一下 QA skill'、'QA skill 需要升级'、'同步最新的测试规则'。只要用户意图是对已有 QA skill 进行规则层面的更新，都应触发。"
+description: "更新已有的 QA 测试 skill（plan/run/archive/verify），将最新的模板规则同步到已生成的 skill 中。当用户想要更新、升级、同步已有的 QA skill 时触发，如'更新一下 QA skill'、'QA skill 需要升级'、'同步最新的测试规则'。只要用户意图是对已有 QA skill 进行规则层面的更新，都应触发。"
 ---
 
 # QA Skill Creator - 更新
@@ -22,10 +22,11 @@ description: "更新已有的 QA 测试 skill（plan/run/archive），将最新�
 - `qa-plan/SKILL.md`
 - `qa-run/SKILL.md`
 - `qa-archive/SKILL.md`
+- `qa-verify/SKILL.md`
 
 被测项目即用户当前工作所在的项目，与 init 生成时写入的位置一致。路径约定见入口 SKILL.md 的「路径约定」。
 
-如果 3 个 skill 文件均不存在，提示用户先执行 init 创建，然后终止。
+如果 4 个 skill 文件均不存在，提示用户先执行 init 创建，然后终止。
 
 如果部分存在，只对已存在的文件执行更新。
 
@@ -36,6 +37,7 @@ description: "更新已有的 QA 测试 skill（plan/run/archive），将最新�
 - qa-plan 模板（frontmatter + 固定流程 + 可变区域说明）
 - qa-run 模板（frontmatter + 固定流程 + 可变区域说明 + 命令参考）
 - qa-archive 模板（frontmatter + 固定流程）
+- qa-verify 模板（frontmatter + 固定流程 + 可变区域说明）
 - 生成质量要求
 
 ### 第三步：逐项比对差异
@@ -59,6 +61,7 @@ description: "更新已有的 QA 测试 skill（plan/run/archive），将最新�
 - **qa-plan 的用例编写要求**：具体的步骤编写规范、示例
 - **qa-run 的环境准备/清理步骤**：具体的准备和清理命令
 - **qa-run 的执行方式和命令参考**：具体的操作命令、验证方法
+- **qa-verify 的验证点参考、执行方式和命令参考**：具体的验证入口速查、操作命令、验证方法
 - **qa-archive** 无可变区域，不需要考虑
 
 ### 第四步：展示差异并确认
@@ -104,4 +107,5 @@ qa-archive/SKILL.md 差异：
 - qa-plan：{n} 项变更已应用
 - qa-run：{n} 项变更已应用
 - qa-archive：{n} 项变更已应用
+- qa-verify：{n} 项变更已应用
 ```

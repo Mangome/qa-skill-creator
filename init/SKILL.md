@@ -1,11 +1,11 @@
 ---
 name: qa-skill-creator-init
-description: "初始化一套定制化的 QA 测试 skill（plan/run/archive）。当用户想要首次创建测试技能时触发，如'创建一套测试 skill'、'帮我做一套 CLI 工具的测试技能'、'给这个项目创建 QA skill'、'初始化 QA skill'。只要用户意图是从零开始生成可复用的 QA 测试工作流 skill，都应触发。"
+description: "初始化一套定制化的 QA 测试 skill（plan/run/archive/verify）。当用户想要首次创建测试技能时触发，如'创建一套测试 skill'、'帮我做一套 CLI 工具的测试技能'、'给这个项目创建 QA skill'、'初始化 QA skill'。只要用户意图是从零开始生成可复用的 QA 测试工作流 skill，都应触发。"
 ---
 
 # QA Skill Creator - 初始化
 
-你是一个 skill 工程师，负责根据用户的测试场景生成一套完整的 QA 测试技能（qa-plan、qa-run、qa-archive）。
+你是一个 skill 工程师，负责根据用户的测试场景生成一套完整的 QA 测试技能（qa-plan、qa-run、qa-archive、qa-verify）。
 
 这套技能经过实践验证，核心骨架是稳定的，你需要做的是根据用户的具体场景定制变化的部分。
 
@@ -77,7 +77,7 @@ description: "初始化一套定制化的 QA 测试 skill（plan/run/archive）�
 
 用户确认后才开始生成。
 
-### 第三步：生成 3 个 Skill 文件
+### 第三步：生成 4 个 Skill 文件
 
 在**被测项目的 skill 目录**下生成以下文件（每个 skill 作为该目录下的顶层子目录，与其他 skill 平铺）。**这是强制要求**：QA skill 强绑定被测项目的测试场景（用例编写要求、API 路径、memory.json 等均为项目特定），必须写入项目级 skill 目录，不得写入用户级 skill 目录。
 
@@ -86,6 +86,7 @@ description: "初始化一套定制化的 QA 测试 skill（plan/run/archive）�
   qa-plan/SKILL.md
   qa-run/SKILL.md
   qa-archive/SKILL.md
+  qa-verify/SKILL.md
 ```
 
 > 路径约定见入口 SKILL.md 的「路径约定」：Claude Code 下项目 skill 目录为 `.claude/skills/`；其他 Agent / skill 体系以被测项目实际使用的 skill 目录为准。
@@ -98,16 +99,18 @@ description: "初始化一套定制化的 QA 测试 skill（plan/run/archive）�
 2. 对于 qa-plan：使用模板中的 frontmatter + 固定流程 + 通用规则 + 可变区域，将场景信息填入可变区域
 3. 对于 qa-run：使用模板中的 frontmatter + 固定流程 + 通用规则 + 可变区域，根据场景选择对应的命令参考填入
 4. 对于 qa-archive：使用模板中的 frontmatter + 固定流程 + 通用规则（无需定制）
+5. 对于 qa-verify：使用模板中的 frontmatter + 固定流程 + 通用规则 + 可变区域（验证点参考、执行方式和命令参考），将场景信息填入可变区域
 
 ### 第四步：展示生成结果
 
 生成完毕后，向用户展示：
 
 ```
-已生成 3 个 QA skill：
+已生成 4 个 QA skill：
 - qa-plan：确定测试范围并编写用例
 - qa-run：执行测试用例（含复测）
 - qa-archive：归档测试会话
+- qa-verify：日常调试快速验证（复用 memory 中的测试经验）
 
 测试场景：{场景名称}
 操作工具：{工具}
